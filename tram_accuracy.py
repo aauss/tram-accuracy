@@ -13,53 +13,43 @@
 # limitations under the License.
 """TODO: Add a description here."""
 
+import re
 import evaluate
 import datasets
 
 
-# TODO: Add BibTeX citation
 _CITATION = """\
-@InProceedings{huggingface:module,
-title = {A great new module},
-authors={huggingface, Inc.},
-year={2020}
+@InProceedings{auss:tram_accuracy,
+title = {TRAM Accuracy},
+authors={Auss Abbood},
+year={2025}
 }
 """
 
-# TODO: Add description of the module here
 _DESCRIPTION = """\
-This new module is designed to solve this great ML task and is crafted with a lot of care.
+Accuracy metric for the (multiple choice) TRAM datasets by Wang et al. (2024).
 """
 
 
-# TODO: Add description of the arguments of the module here
 _KWARGS_DESCRIPTION = """
-Calculates how good are predictions given some references, using certain scores
+Calculates the accuracy for the TRAM datasets by extracting the final answer from the prediction and comparing it to the reference answer.
 Args:
-    predictions: list of predictions to score. Each predictions
-        should be a string with tokens separated by spaces.
+    predictions: list of predictions to score. Each prediction
+        should be a string with the model's response, which contains the final answer.
     references: list of reference for each prediction. Each
-        reference should be a string with tokens separated by spaces.
+        reference a single letter respresenting the correct answer.
+    return_average: whether to return the average accuracy or the accuracy for each prediction.
 Returns:
-    accuracy: description of the first score,
-    another_score: description of the second score,
-Examples:
-    Examples should be written in doctest format, and should illustrate how
-    to use the function.
-
-    >>> my_new_module = evaluate.load("my_new_module")
-    >>> results = my_new_module.compute(references=[0, 1], predictions=[0, 1])
-    >>> print(results)
-    {'accuracy': 1.0}
+    accuracy: the accuracy for the TRAM datasets.
 """
 
-# TODO: Define external resources urls if needed
-BAD_WORDS_URL = "http://url/to/external/resource/bad_words.txt"
+
+TRAM_ANSWER_REGEX = re.compile(r"[Tt]he final answer is .([A-D]).")
 
 
 @evaluate.utils.file_utils.add_start_docstrings(_DESCRIPTION, _KWARGS_DESCRIPTION)
 class TRAMAccuracy(evaluate.Metric):
-    """TODO: Short description of my evaluation module."""
+    """Calculates the accuracy for the (multiple choice) TRAM datasets by extracting the final answer from the prediction and comparing it to the reference answer."""
 
     def _info(self):
         # TODO: Specifies the evaluate.EvaluationModuleInfo object
@@ -70,26 +60,33 @@ class TRAMAccuracy(evaluate.Metric):
             citation=_CITATION,
             inputs_description=_KWARGS_DESCRIPTION,
             # This defines the format of each prediction and reference
-            features=datasets.Features({
-                'predictions': datasets.Value('int64'),
-                'references': datasets.Value('int64'),
-            }),
+            features=datasets.Features(
+                {
+                    "predictions": datasets.Value("string"),
+                    "references": datasets.Value("string"),
+                }
+            ),
             # Homepage of the module for documentation
-            homepage="http://module.homepage",
+            # homepage="http://module.homepage",
             # Additional links to the codebase or references
-            codebase_urls=["http://github.com/path/to/codebase/of/new_module"],
-            reference_urls=["http://path.to.reference.url/new_module"]
+            # codebase_urls=["http://github.com/path/to/codebase/of/new_module"],
+            # reference_urls=["http://path.to.reference.url/new_module"],
         )
 
-    def _download_and_prepare(self, dl_manager):
-        """Optional: download external resources useful to compute the scores"""
-        # TODO: Download external resources if needed
-        pass
-
-    def _compute(self, predictions, references):
-        """Returns the scores"""
-        # TODO: Compute the different scores of the module
-        accuracy = sum(i == j for i, j in zip(predictions, references)) / len(predictions)
-        return {
-            "accuracy": accuracy,
-        }
+    def _compute(self, predictions, references, return_average=True):
+        """Returns the accuracy for the (multiple choice) TRAM datasets."""
+        predictions_matches = [
+            TRAM_ANSWER_REGEX.search(prediction) for prediction in predictions
+        ]
+        predictions_extracted = [
+            match.group(1) if match is not None else None
+            for match in predictions_matches
+        ]
+        accuracy = [
+            1 if response == label else 0
+            for response, label in zip(predictions_extracted, references)
+        ]
+        if return_average:
+            return {"accuracy": sum(accuracy) / len(accuracy)}
+        else:
+            return {"accuracy": accuracy}

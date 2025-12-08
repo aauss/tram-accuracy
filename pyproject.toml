@@ -1,0 +1,14 @@
+[project]
+name = "tram-accuracy"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "pip>=25.3",
+    "evaluate==0.4.6",
+    "huggingface-hub<0.25",
+    "cookiecutter>=2.6",
+    "ruff>=0.14.8",
+    "pytest>=9.0.2",
+]
