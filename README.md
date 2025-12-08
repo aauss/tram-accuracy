@@ -1,7 +1,6 @@
 ---
 title: TRAM Accuracy
-datasets:
--  
+datasets: []
 tags:
 - evaluate
 - metric
