@@ -14,7 +14,7 @@ app_file: app.py
 pinned: false
 emoji: 🚊
 colorFrom: red
-colorTo: white
+colorTo: gray
 ---
 
 # Metric Card for TRAM Accuracy
