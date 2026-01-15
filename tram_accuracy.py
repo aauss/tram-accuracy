@@ -37,14 +37,14 @@ Args:
     predictions: list of predictions to score. Each prediction
         should be a string with the model's response, which contains the final answer.
     references: list of reference for each prediction. Each
-        reference a single letter respresenting the correct answer.
+        reference a single letter representing the correct answer.
     return_average: whether to return the average accuracy or the accuracy for each prediction.
 Returns:
     accuracy: the accuracy for the TRAM datasets.
 """
 
 
-TRAM_ANSWER_REGEX = re.compile(r"[Tt]he final answer is .([A-D]).")
+TRAM_ANSWER_REGEX = re.compile(r"[Tt]he final answer is \(([A-D])\)")
 
 
 @evaluate.utils.file_utils.add_start_docstrings(_DESCRIPTION, _KWARGS_DESCRIPTION)
@@ -75,6 +75,13 @@ class TRAMAccuracy(evaluate.Metric):
 
     def _compute(self, predictions, references, return_average=True):
         """Returns the accuracy for the (multiple choice) TRAM datasets."""
+        if len(predictions) == 0:
+            raise ValueError("predictions cannot be empty")
+        if len(predictions) != len(references):
+            raise ValueError(
+                f"predictions and references must have same length, "
+                f"got {len(predictions)} and {len(references)}"
+            )
         predictions_matches = [
             TRAM_ANSWER_REGEX.search(prediction) for prediction in predictions
         ]

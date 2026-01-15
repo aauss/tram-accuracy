@@ -1,3 +1,4 @@
+import pytest
 from tram_accuracy import TRAMAccuracy
 
 
@@ -16,3 +17,55 @@ def test_tram_accuracy():
         "accuracy"
     ]
     assert accuracy == 1.0
+
+
+def test_empty_predictions():
+    """Empty predictions should raise ValueError."""
+    with pytest.raises(ValueError, match="predictions cannot be empty"):
+        TRAMAccuracy()._compute(predictions=[], references=[])
+
+
+def test_mismatched_lengths():
+    """Mismatched lengths should raise ValueError."""
+    with pytest.raises(ValueError, match="must have same length"):
+        TRAMAccuracy()._compute(
+            predictions=["The final answer is (A)."],
+            references=["A", "B"],
+        )
+
+
+def test_no_regex_match():
+    """Predictions without the expected format should be marked incorrect."""
+    result = TRAMAccuracy()._compute(
+        predictions=["I think the answer is A", "The final answer is (B)."],
+        references=["A", "B"],
+        return_average=False,
+    )
+    assert result["accuracy"] == [0, 1]
+
+
+def test_partial_accuracy():
+    """Test partial accuracy calculation."""
+    result = TRAMAccuracy()._compute(
+        predictions=[
+            "The final answer is (A).",
+            "The final answer is (B).",
+            "The final answer is (C).",
+        ],
+        references=["A", "C", "C"],
+        return_average=True,
+    )
+    assert result["accuracy"] == pytest.approx(2 / 3)
+
+
+def test_case_variations():
+    """Both 'The' and 'the' should be matched."""
+    result = TRAMAccuracy()._compute(
+        predictions=[
+            "The final answer is (A).",
+            "the final answer is (B).",
+        ],
+        references=["A", "B"],
+        return_average=False,
+    )
+    assert result["accuracy"] == [1, 1]
