@@ -52,9 +52,7 @@ class TRAMAccuracy(evaluate.Metric):
     """Calculates the accuracy for the (multiple choice) TRAM datasets by extracting the final answer from the prediction and comparing it to the reference answer."""
 
     def _info(self):
-        # TODO: Specifies the evaluate.EvaluationModuleInfo object
         return evaluate.MetricInfo(
-            # This is the description that will appear on the modules page.
             module_type="metric",
             description=_DESCRIPTION,
             citation=_CITATION,
@@ -66,11 +64,9 @@ class TRAMAccuracy(evaluate.Metric):
                     "references": datasets.Value("string"),
                 }
             ),
-            # Homepage of the module for documentation
-            # homepage="http://module.homepage",
-            # Additional links to the codebase or references
-            # codebase_urls=["http://github.com/path/to/codebase/of/new_module"],
-            # reference_urls=["http://path.to.reference.url/new_module"],
+            homepage="https://huggingface.co/spaces/aauss/tram_accuracy",
+            codebase_urls=["https://huggingface.co/spaces/aauss/tram_accuracy/tree/main"],
+            reference_urls=["https://huggingface.co/datasets/Warrieryes/TRAM-Temporal"],
         )
 
     def _compute(self, predictions, references, return_average=True):

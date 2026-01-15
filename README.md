@@ -9,7 +9,7 @@ tags:
   - multiple choice
 description: Accuracy metric for the (multiple choice) TRAM benchmark by Wang et al. (2024).
 sdk: gradio
-sdk_version: 3.19.1
+sdk_version: 6.3.0
 app_file: app.py
 pinned: false
 emoji: 🚊
